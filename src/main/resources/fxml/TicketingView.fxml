@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mondial2030.controller.TicketingController">
+    <children>
+        <Label text="Welcome to the Mondial 2030 Ticketing System!"/>
+    </children>
+</VBox>
