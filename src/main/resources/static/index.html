@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Mondial 2030 - Official World Cup Ticketing Platform. Buy tickets for Morocco, Spain & Portugal 2030 FIFA World Cup matches.">
+    <title>Mondial 2030 | World Cup Tickets</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <div class="logo-icon">⚽</div>
+                <span>MONDIAL 2030</span>
+            </a>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html" class="active">Home</a></li>
+                <li><a href="matches.html">Matches</a></li>
+                <li><a href="tickets.html">Tickets</a></li>
+            </ul>
+
+            <div class="nav-auth" id="navAuth">
+                <a href="login.html" class="btn btn-secondary">Login</a>
+                <a href="login.html" class="btn btn-primary">Sign Up</a>
+            </div>
+
+            <div class="nav-toggle" id="navToggle" onclick="toggleNav()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <div class="hero-badge">FIFA World Cup 2030</div>
+            <h1>Experience the <span class="highlight">Beautiful Game</span></h1>
+            <p class="hero-subtitle">
+                Secure your tickets to the world's greatest football tournament.
+                Morocco, Spain & Portugal await you in 2030.
+            </p>
+            <div class="hero-cta">
+                <a href="matches.html" class="btn btn-primary btn-lg">
+                    🎫 Browse Matches
+                </a>
+                <a href="#stadiums" class="btn btn-secondary btn-lg">
+                    🏟️ View Stadiums
+                </a>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="matchCount">0</div>
+                    <div class="stat-label">Matches</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="stadiumCount">6</div>
+                    <div class="stat-label">Stadiums</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">Countries</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Matches Preview -->
+    <section class="section" id="featured-matches">
+        <div class="section-header">
+            <h2>Upcoming Matches</h2>
+            <p class="section-subtitle">Don't miss the most anticipated matches of the tournament</p>
+        </div>
+
+        <div class="matches-grid" id="matchesPreview">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="matches.html" class="btn btn-primary btn-lg">
+                View All Matches →
+            </a>
+        </div>
+    </section>
+
+    <!-- Stadiums Section -->
+    <section class="section" id="stadiums">
+        <div class="section-header">
+            <h2>World Cup Stadiums</h2>
+            <p class="section-subtitle">Discover the magnificent venues across Morocco, Spain & Portugal</p>
+        </div>
+
+        <div class="stadiums-grid" id="stadiumsGrid">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="section cta-section">
+        <div class="cta-card">
+            <h2>Ready to Experience the World Cup?</h2>
+            <p>Get your tickets now and be part of football history</p>
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <a href="tickets.html" class="btn btn-gold btn-lg">🎫 Buy Tickets</a>
+                <a href="login.html" class="btn btn-secondary btn-lg">Create Account</a>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <script src="js/common.js"></script>
+    <script>
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStadiums();
+            loadMatchesPreview();
+            updateAuthUI();
+        });
+
+        async function loadMatchesPreview() {
+            const grid = document.getElementById('matchesPreview');
+            try {
+                const matches = await fetchAPI(API.matches);
+                document.getElementById('matchCount').textContent = matches.length;
+
+                if (matches.length === 0) {
+                    grid.innerHTML = `
+                        <div style="text-align: center; padding: 3rem; grid-column: 1/-1;">
+                            <p style="color: var(--text-secondary); font-size: 1.2rem;">
+                                No matches scheduled yet. Check back soon!
+                            </p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Show only first 3 matches
+                const previewMatches = matches.slice(0, 3);
+                grid.innerHTML = previewMatches.map(match => createMatchCard(match)).join('');
+            } catch (error) {
+                grid.innerHTML = '<p style="text-align: center; color: var(--accent-red);">Failed to load matches</p>';
+            }
+        }
+
+        async function loadStadiums() {
+            const grid = document.getElementById('stadiumsGrid');
+            try {
+                const stadiums = await fetchAPI(API.stades);
+                document.getElementById('stadiumCount').textContent = stadiums.length;
+
+                if (stadiums.length === 0) {
+                    grid.innerHTML = '<p style="text-align: center; color: var(--text-secondary);">No stadiums available</p>';
+                    return;
+                }
+
+                grid.innerHTML = stadiums.map(stadium => createStadiumCard(stadium)).join('');
+            } catch (error) {
+                grid.innerHTML = '<p style="text-align: center; color: var(--accent-red);">Failed to load stadiums</p>';
+            }
+        }
+    </script>
+</body>
+
+</html>

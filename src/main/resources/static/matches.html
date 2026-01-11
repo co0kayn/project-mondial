@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matches | Mondial 2030</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <div class="logo-icon">⚽</div>
+                <span>MONDIAL 2030</span>
+            </a>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="matches.html" class="active">Matches</a></li>
+                <li><a href="tickets.html">Tickets</a></li>
+            </ul>
+
+            <div class="nav-auth" id="navAuth">
+                <a href="login.html" class="btn btn-secondary">Login</a>
+                <a href="login.html" class="btn btn-primary">Sign Up</a>
+            </div>
+
+            <div class="nav-toggle" id="navToggle" onclick="toggleNav()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="page-header-content">
+            <h1>World Cup <span class="highlight">Matches</span></h1>
+            <p>Browse all scheduled matches and secure your tickets</p>
+        </div>
+    </section>
+
+    <!-- Matches Section -->
+    <section class="section">
+        <div class="filter-bar">
+            <div class="filter-group">
+                <label>Filter by Country:</label>
+                <select id="countryFilter" class="form-input" onchange="filterMatches()">
+                    <option value="">All Countries</option>
+                    <option value="Morocco">Morocco</option>
+                    <option value="Spain">Spain</option>
+                    <option value="Portugal">Portugal</option>
+                </select>
+            </div>
+            <button class="btn btn-secondary" onclick="loadMatches()">
+                🔄 Refresh
+            </button>
+        </div>
+
+        <div class="matches-grid" id="matchesGrid">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+
+        <div id="noMatches" style="display: none; text-align: center; padding: 3rem;">
+            <p style="color: var(--text-secondary); font-size: 1.2rem; margin-bottom: 1rem;">
+                No matches scheduled yet
+            </p>
+            <p style="color: var(--text-muted);">
+                Check back later for upcoming World Cup 2030 matches!
+            </p>
+        </div>
+    </section>
+
+   
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <script src="js/common.js"></script>
+    <script>
+        let allMatches = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadMatches();
+            updateAuthUI();
+        });
+
+        async function loadMatches() {
+            const grid = document.getElementById('matchesGrid');
+            const noMatches = document.getElementById('noMatches');
+            grid.style.display = 'grid';
+            noMatches.style.display = 'none';
+
+            try {
+                allMatches = await fetchAPI(API.matches);
+                displayMatches(allMatches);
+            } catch (error) {
+                grid.innerHTML = '<p style="text-align: center; color: var(--accent-red); grid-column: 1/-1;">Failed to load matches</p>';
+            }
+        }
+
+        function displayMatches(matches) {
+            const grid = document.getElementById('matchesGrid');
+            const noMatches = document.getElementById('noMatches');
+
+            if (matches.length === 0) {
+                grid.style.display = 'none';
+                noMatches.style.display = 'block';
+                return;
+            }
+
+            grid.style.display = 'grid';
+            noMatches.style.display = 'none';
+            grid.innerHTML = matches.map(match => createMatchCard(match)).join('');
+        }
+
+        function filterMatches() {
+            const country = document.getElementById('countryFilter').value;
+
+            if (!country) {
+                displayMatches(allMatches);
+                return;
+            }
+
+            const filtered = allMatches.filter(match => {
+                if (match.stade && match.stade.pays) {
+                    return match.stade.pays === country;
+                }
+                return false;
+            });
+
+            displayMatches(filtered);
+        }
+    </script>
+</body>
+
+</html>

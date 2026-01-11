@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tickets | Mondial 2030</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <div class="logo-icon">⚽</div>
+                <span>MONDIAL 2030</span>
+            </a>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="matches.html">Matches</a></li>
+                <li><a href="tickets.html" class="active">Tickets</a></li>
+            </ul>
+
+            <div class="nav-auth" id="navAuth">
+                <a href="login.html" class="btn btn-secondary">Login</a>
+                <a href="login.html" class="btn btn-primary">Sign Up</a>
+            </div>
+
+            <div class="nav-toggle" id="navToggle" onclick="toggleNav()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="page-header-content">
+            <h1>Buy <span class="highlight">Tickets</span></h1>
+            <p>Secure your spot at the World Cup 2030</p>
+        </div>
+    </section>
+
+    <!-- Tickets Section -->
+    <section class="section">
+        <div class="filter-bar">
+            <div class="filter-group">
+                <label>Filter by Match:</label>
+                <select id="matchFilter" class="form-input" onchange="filterTickets()">
+                    <option value="">All Matches</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Category:</label>
+                <select id="categoryFilter" class="form-input" onchange="filterTickets()">
+                    <option value="">All Categories</option>
+                    <option value="Standard">Standard</option>
+                    <option value="Premium">Premium</option>
+                    <option value="VIP">VIP</option>
+                    <option value="Platinum">Platinum</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="tickets-container" id="ticketsGrid">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+
+        <div id="noTickets" style="display: none; text-align: center; padding: 3rem;">
+            <p style="color: var(--text-secondary); font-size: 1.2rem; margin-bottom: 1rem;">
+                No tickets available yet
+            </p>
+            <p style="color: var(--text-muted);">
+                Tickets will be available once matches are scheduled
+            </p>
+        </div>
+    </section>
+
+    <!-- Purchase Modal -->
+    <div class="modal-overlay" id="purchaseModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Purchase Tickets</h3>
+                <button class="modal-close" onclick="closeModal('purchaseModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="purchaseModalBody">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <script src="js/common.js"></script>
+    <script>
+        let allTickets = [];
+        let allMatches = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            updateAuthUI();
+        });
+
+        async function loadData() {
+            await loadMatches();
+            await loadTickets();
+        }
+
+        async function loadMatches() {
+            try {
+                allMatches = await fetchAPI(API.matches);
+                populateMatchFilter();
+            } catch (error) {
+                console.error('Error loading matches:', error);
+            }
+        }
+
+        function populateMatchFilter() {
+            const select = document.getElementById('matchFilter');
+            select.innerHTML = '<option value="">All Matches</option>' +
+                allMatches.map(m => `<option value="${m.id}">${m.equipeDomicile} vs ${m.equipeExterieur}</option>`).join('');
+        }
+
+        async function loadTickets() {
+            const grid = document.getElementById('ticketsGrid');
+            const noTickets = document.getElementById('noTickets');
+
+            try {
+                allTickets = await fetchAPI(API.tickets);
+                displayTickets(allTickets);
+            } catch (error) {
+                grid.innerHTML = '<p style="text-align: center; color: var(--accent-red); grid-column: 1/-1;">Failed to load tickets</p>';
+            }
+        }
+
+        function displayTickets(tickets) {
+            const grid = document.getElementById('ticketsGrid');
+            const noTickets = document.getElementById('noTickets');
+
+            if (tickets.length === 0) {
+                grid.style.display = 'none';
+                noTickets.style.display = 'block';
+                return;
+            }
+
+            grid.style.display = 'grid';
+            noTickets.style.display = 'none';
+            grid.innerHTML = tickets.map(ticket => createTicketCard(ticket)).join('');
+        }
+
+        function filterTickets() {
+            const matchId = document.getElementById('matchFilter').value;
+            const category = document.getElementById('categoryFilter').value;
+
+            let filtered = allTickets;
+
+            if (matchId) {
+                filtered = filtered.filter(t => t.match && t.match.id == matchId);
+            }
+
+            if (category) {
+                filtered = filtered.filter(t => t.category === category);
+            }
+
+            displayTickets(filtered);
+        }
+
+        function createTicketCard(ticket) {
+            const categoryClass = ticket.category.toLowerCase().includes('vip') ? 'vip' :
+                ticket.category.toLowerCase().includes('premium') ? 'premium' : '';
+            const available = ticket.availableQuantity || 0;
+            const availableClass = available < 10 ? 'low' : '';
+            const matchInfo = ticket.match ? `${ticket.match.equipeDomicile} vs ${ticket.match.equipeExterieur}` : 'Match TBD';
+
+            return `
+                <div class="ticket-card">
+                    <div class="ticket-category ${categoryClass}">${ticket.category}</div>
+                    <div class="ticket-body">
+                        <div class="ticket-price">€${ticket.price} <span>per ticket</span></div>
+                        <div class="ticket-info">
+                            <div>🎮 ${matchInfo}</div>
+                            <div class="ticket-available ${availableClass}">
+                                🎫 ${available} tickets available
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" style="width: 100%;" 
+                                onclick="openPurchaseModal(${ticket.id})"
+                                ${available === 0 ? 'disabled' : ''}>
+                            ${available === 0 ? 'Sold Out' : 'Buy Now'}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openPurchaseModal(ticketId) {
+            const currentUser = getCurrentUser();
+            if (!currentUser) {
+                showToast('Please login to purchase tickets', 'error');
+                setTimeout(() => window.location.href = 'login.html', 1500);
+                return;
+            }
+
+            const ticket = allTickets.find(t => t.id === ticketId);
+            if (!ticket) {
+                showToast('Ticket not found', 'error');
+                return;
+            }
+
+            const matchInfo = ticket.match ? `${ticket.match.equipeDomicile} vs ${ticket.match.equipeExterieur}` : 'Match';
+
+            const modalBody = document.getElementById('purchaseModalBody');
+            modalBody.innerHTML = `
+                <div style="margin-bottom: 1.5rem;">
+                    <h4 style="margin-bottom: 0.5rem;">${ticket.category} Ticket</h4>
+                    <p style="color: var(--text-secondary);">${matchInfo}</p>
+                </div>
+                
+                <div style="background: var(--bg-glass); padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>Price per ticket</span>
+                        <span style="color: var(--accent-gold);">€${ticket.price}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Available</span>
+                        <span>${ticket.availableQuantity} tickets</span>
+                    </div>
+                </div>
+                
+                <form onsubmit="handlePurchase(event, ${ticket.id}, ${ticket.price})">
+                    <div class="form-group">
+                        <label class="form-label" for="purchaseQuantity">Quantity</label>
+                        <input type="number" id="purchaseQuantity" class="form-input" 
+                               min="1" max="${ticket.availableQuantity}" value="1" required
+                               onchange="updateTotal(${ticket.price})">
+                    </div>
+                    
+                    <div style="background: linear-gradient(135deg, var(--primary), var(--primary-dark)); 
+                                padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1rem; text-align: center;">
+                        <div style="font-size: 0.9rem; color: rgba(0,0,0,0.7);">Total Amount</div>
+                        <div style="font-size: 1.75rem; font-weight: 800; color: var(--bg-dark);" id="purchaseTotal">
+                            €${ticket.price}
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-gold" style="width: 100%;">
+                        🎫 Confirm Purchase
+                    </button>
+                </form>
+            `;
+
+            openModal('purchaseModal');
+        }
+
+        function updateTotal(price) {
+            const quantity = parseInt(document.getElementById('purchaseQuantity').value) || 1;
+            const total = (price * quantity).toFixed(2);
+            document.getElementById('purchaseTotal').textContent = `€${total}`;
+        }
+
+        async function handlePurchase(event, ticketId, price) {
+            event.preventDefault();
+
+            const currentUser = getCurrentUser();
+            const quantity = parseInt(document.getElementById('purchaseQuantity').value);
+
+            try {
+                const formData = new URLSearchParams();
+                formData.append('userId', currentUser.id);
+                formData.append('ticketId', ticketId);
+                formData.append('quantity', quantity);
+
+                const response = await fetch(API.purchase, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    closeModal('purchaseModal');
+                    showToast('Purchase successful! Check your email for tickets.', 'success');
+                    loadTickets();
+                } else {
+                    showToast(data.error || 'Purchase failed', 'error');
+                }
+            } catch (error) {
+                showToast('Connection error. Please try again.', 'error');
+            }
+        }
+    </script>
+</body>
+
+</html>

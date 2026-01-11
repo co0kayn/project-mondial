@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Mondial 2030</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+</head>
+
+<body>
+    <!-- Admin Dashboard -->
+    <div class="admin-dashboard" id="adminDashboard">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <div class="nav-logo">
+                    <div class="logo-icon">⚽</div>
+                    <span>ADMIN</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="sidebar-link active" data-section="dashboard">
+                    📊 Dashboard
+                </a>
+                <a href="#" class="sidebar-link" data-section="matches">
+                    ⚽ Matches
+                </a>
+                <a href="#" class="sidebar-link" data-section="tickets">
+                    🎫 Tickets
+                </a>
+                <a href="#" class="sidebar-link" data-section="users">
+                    👥 Users
+                </a>
+                <a href="#" class="sidebar-link" data-section="stadiums">
+                    🏟️ Stadiums
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="index.html" class="btn btn-secondary btn-sm" style="width: 100%; margin-bottom: 0.5rem;">
+                    🌐 View Site
+                </a>
+                <button class="btn btn-secondary" style="width: 100%;" onclick="adminLogout()">
+                    🚪 Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <!-- Dashboard Section -->
+            <section class="admin-section active" id="dashboard-section">
+                <div class="section-header-admin">
+                    <h1>Dashboard</h1>
+                    <p>Welcome to the Mondial 2030 Admin Panel</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: var(--primary);">⚽</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statMatches">0</div>
+                            <div class="stat-label">Total Matches</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: var(--accent-gold);">🎫</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statTickets">0</div>
+                            <div class="stat-label">Ticket Types</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: var(--accent-blue);">👥</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statUsers">0</div>
+                            <div class="stat-label">Registered Users</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #9b59b6;">🏟️</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statStadiums">0</div>
+                            <div class="stat-label">Stadiums</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <h3>Quick Actions</h3>
+                    <div class="actions-grid">
+                        <button class="action-btn" onclick="showSection('matches'); openAddMatchModal();">
+                            ➕ Add Match
+                        </button>
+                        <button class="action-btn" onclick="showSection('tickets'); openAddTicketModal();">
+                            🎟️ Add Tickets
+                        </button>
+                        <a href="index.html" target="_blank" class="action-btn">
+                            🌐 View Website
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Matches Section -->
+            <section class="admin-section" id="matches-section">
+                <div class="section-header-admin">
+                    <div>
+                        <h1>Matches</h1>
+                        <p>Manage World Cup matches</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openAddMatchModal()">
+                        ➕ Add Match
+                    </button>
+                </div>
+
+                <div class="data-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Home</th>
+                                <th>Away</th>
+                                <th>Date</th>
+                                <th>Stadium</th>
+                                <th>Base Price</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="matchesTableBody">
+                            <tr>
+                                <td colspan="8" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Tickets Section -->
+            <section class="admin-section" id="tickets-section">
+                <div class="section-header-admin">
+                    <div>
+                        <h1>Tickets</h1>
+                        <p>Manage ticket allocations</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openAddTicketModal()">
+                        ➕ Add Ticket
+                    </button>
+                </div>
+
+                <div class="data-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Match</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Available</th>
+                                <th>Total</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ticketsTableBody">
+                            <tr>
+                                <td colspan="7" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Users Section -->
+            <section class="admin-section" id="users-section">
+                <div class="section-header-admin">
+                    <div>
+                        <h1>Users</h1>
+                        <p>Registered users</p>
+                    </div>
+                </div>
+
+                <div class="data-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr>
+                                <td colspan="5" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Stadiums Section -->
+            <section class="admin-section" id="stadiums-section">
+                <div class="section-header-admin">
+                    <div>
+                        <h1>Stadiums</h1>
+                        <p>World Cup venues</p>
+                    </div>
+                </div>
+
+                <div class="stadiums-grid" id="adminStadiumsGrid">
+                    <!-- Dynamic content -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add Match Modal -->
+    <div class="modal-overlay" id="addMatchModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Add New Match</h3>
+                <button class="modal-close" onclick="closeModal('addMatchModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addMatchForm" onsubmit="handleAddMatch(event)">
+                    <div class="form-group">
+                        <label class="form-label" for="matchHome">Home Team</label>
+                        <input type="text" id="matchHome" class="form-input" placeholder="e.g. Morocco" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="matchAway">Away Team</label>
+                        <input type="text" id="matchAway" class="form-input" placeholder="e.g. Spain" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="matchDate">Date & Time</label>
+                        <input type="datetime-local" id="matchDate" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="matchStadium">Stadium</label>
+                        <select id="matchStadium" class="form-input">
+                            <option value="">Select Stadium</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="matchPrice">Base Price (€)</label>
+                        <input type="number" id="matchPrice" class="form-input" placeholder="100" min="0" step="0.01"
+                            required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        ➕ Create Match
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Ticket Modal -->
+    <div class="modal-overlay" id="addTicketModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Add Tickets</h3>
+                <button class="modal-close" onclick="closeModal('addTicketModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addTicketForm" onsubmit="handleAddTicket(event)">
+                    <div class="form-group">
+                        <label class="form-label" for="ticketMatch">Match</label>
+                        <select id="ticketMatch" class="form-input" required onchange="updateSeatsInfo()">
+                            <option value="">Select Match</option>
+                        </select>
+                    </div>
+
+                    <!-- Seats Info Box -->
+                    <div id="seatsInfoBox"
+                        style="display: none; background: var(--bg-glass); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>🏟️ Stadium Capacity:</span>
+                            <span id="stadiumCapacity" style="color: var(--primary); font-weight: 600;">-</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>🎫 Already Allocated:</span>
+                            <span id="allocatedTickets" style="color: var(--accent-gold); font-weight: 600;">-</span>
+                        </div>
+                        <div
+                            style="display: flex; justify-content: space-between; border-top: 1px solid var(--border-color); padding-top: 0.5rem;">
+                            <span>✅ Available to Allocate:</span>
+                            <span id="availableSeats" style="color: var(--primary); font-weight: 700;">-</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="ticketCategory">Category</label>
+                        <select id="ticketCategory" class="form-input" required>
+                            <option value="Standard">Standard</option>
+                            <option value="Premium">Premium</option>
+                            <option value="VIP">VIP</option>
+                            <option value="Platinum">Platinum</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="ticketPrice">Price (€)</label>
+                        <input type="number" id="ticketPrice" class="form-input" placeholder="150" min="0" step="0.01"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="ticketQuantity">Quantity</label>
+                        <input type="number" id="ticketQuantity" class="form-input" placeholder="1000" min="1" required>
+                        <small id="quantityHint" style="color: var(--text-muted); font-size: 0.85rem;"></small>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        🎫 Create Tickets
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <script src="js/admin.js"></script>
+</body>
+
+</html>

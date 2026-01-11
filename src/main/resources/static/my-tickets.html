@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="My Tickets - View your purchased World Cup 2030 tickets">
+    <title>My Tickets | Mondial 2030</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+
+    <style>
+        .my-tickets-hero {
+            padding: 8rem 2rem 3rem;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            text-align: center;
+        }
+
+        .my-tickets-hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .my-tickets-hero p {
+            color: var(--text-secondary);
+        }
+
+        .tickets-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .no-login-message {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .no-login-message h2 {
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .no-login-message p {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .purchase-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .purchase-card:hover {
+            border-color: var(--accent-gold);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .purchase-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .purchase-date {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .purchase-id {
+            color: var(--accent-gold);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .purchase-match {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .purchase-teams {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex: 1;
+        }
+
+        .purchase-team {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .purchase-team-flag {
+            font-size: 1.5rem;
+        }
+
+        .purchase-team-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .purchase-vs {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            padding: 0.25rem 0.5rem;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+        }
+
+        .purchase-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+        }
+
+        .purchase-detail {
+            text-align: center;
+        }
+
+        .purchase-detail-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+
+        .purchase-detail-value {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .purchase-detail-value.category {
+            color: var(--accent-gold);
+        }
+
+        .purchase-detail-value.price {
+            color: var(--accent-green);
+        }
+
+        .empty-tickets {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .empty-tickets .icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-tickets h2 {
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .empty-tickets p {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .stat-card-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-card-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <div class="logo-icon">⚽</div>
+                <span>MONDIAL 2030</span>
+            </a>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="matches.html">Matches</a></li>
+                <li><a href="tickets.html">Tickets</a></li>
+            </ul>
+
+            <div class="nav-auth" id="navAuth">
+                <a href="login.html" class="btn btn-secondary">Login</a>
+                <a href="login.html" class="btn btn-primary">Sign Up</a>
+            </div>
+
+            <div class="nav-toggle" id="navToggle" onclick="toggleNav()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="my-tickets-hero">
+        <h1>🎫 My Tickets</h1>
+        <p>View and manage your World Cup ticket purchases</p>
+    </section>
+
+    <!-- Main Content -->
+    <section class="tickets-container" id="mainContent">
+        <div class="loading">
+            <div class="spinner"></div>
+        </div>
+    </section>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <script src="js/common.js"></script>
+    <script>
+        // Country flags for match display
+        const countryFlagsLocal = {
+            'Morocco': '🇲🇦',
+            'Spain': '🇪🇸',
+            'Portugal': '🇵🇹',
+            'Brazil': '🇧🇷',
+            'Argentina': '🇦🇷',
+            'France': '🇫🇷',
+            'Germany': '🇩🇪',
+            'England': '🏴󠁧󠁢󠁥󠁮󠁧󠁿',
+            'Italy': '🇮🇹',
+            'Netherlands': '🇳🇱',
+            'Belgium': '🇧🇪',
+            'USA': '🇺🇸',
+            'Mexico': '🇲🇽',
+            'Japan': '🇯🇵',
+            'South Korea': '🇰🇷',
+            'Australia': '🇦🇺',
+            'default': '🏳️'
+        };
+
+        function getFlagLocal(country) {
+            return countryFlagsLocal[country] || countryFlagsLocal['default'];
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateAuthUI();
+            loadMyTickets();
+        });
+
+        async function loadMyTickets() {
+            const container = document.getElementById('mainContent');
+            const currentUser = getCurrentUser();
+
+            // Check if user is logged in
+            if (!currentUser) {
+                container.innerHTML = `
+                    <div class="no-login-message">
+                        <h2>🔒 Please Log In</h2>
+                        <p>You need to be logged in to view your purchased tickets.</p>
+                        <a href="login.html" class="btn btn-primary btn-lg">Login to Continue</a>
+                    </div>
+                `;
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/api/users/${currentUser.id}/purchases`);
+                const purchases = await response.json();
+
+                if (!Array.isArray(purchases) || purchases.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-tickets">
+                            <div class="icon">🎫</div>
+                            <h2>No Tickets Yet</h2>
+                            <p>You haven't purchased any tickets yet. Browse available matches and get your tickets!</p>
+                            <a href="tickets.html" class="btn btn-primary btn-lg">Browse Tickets</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Calculate stats
+                const totalTickets = purchases.reduce((sum, p) => sum + (p.quantity || 1), 0);
+                const totalSpent = purchases.reduce((sum, p) => sum + parseFloat(p.totalPrice || 0), 0);
+                const matchCount = new Set(purchases.map(p => p.ticket?.match?.id)).size;
+
+                // Render stats and tickets
+                container.innerHTML = `
+                    <div class="stats-bar">
+                        <div class="stat-card">
+                            <div class="stat-card-value">${purchases.length}</div>
+                            <div class="stat-card-label">Purchases</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-value">${totalTickets}</div>
+                            <div class="stat-card-label">Total Tickets</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-value">${matchCount}</div>
+                            <div class="stat-card-label">Matches</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-value">€${totalSpent.toFixed(2)}</div>
+                            <div class="stat-card-label">Total Spent</div>
+                        </div>
+                    </div>
+                    <div id="purchasesList">
+                        ${purchases.map(p => createPurchaseCard(p)).join('')}
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading tickets:', error);
+                container.innerHTML = `
+                    <div class="empty-tickets">
+                        <div class="icon">⚠️</div>
+                        <h2>Error Loading Tickets</h2>
+                        <p>There was a problem loading your tickets. Please try again.</p>
+                        <button class="btn btn-primary" onclick="loadMyTickets()">Retry</button>
+                    </div>
+                `;
+            }
+        }
+
+        function createPurchaseCard(purchase) {
+            const ticket = purchase.ticket || {};
+            const match = ticket.match || {};
+
+            const homeTeam = match.equipeDomicile || 'TBD';
+            const awayTeam = match.equipeExterieur || 'TBD';
+            const homeFlag = getFlagLocal(homeTeam);
+            const awayFlag = getFlagLocal(awayTeam);
+
+            const matchDate = match.dateHeure ? formatDate(match.dateHeure) : 'TBD';
+            const stadium = match.stade?.nom || 'TBD';
+            const category = ticket.category || 'Standard';
+            const quantity = purchase.quantity || 1;
+            const totalPrice = purchase.totalPrice ? parseFloat(purchase.totalPrice).toFixed(2) : '0.00';
+            const purchaseDate = purchase.purchaseDate ? formatDate(purchase.purchaseDate) : 'N/A';
+
+            return `
+                <div class="purchase-card">
+                    <div class="purchase-header">
+                        <div class="purchase-date">📅 Purchased: ${purchaseDate}</div>
+                        <div class="purchase-id">Order #${purchase.id}</div>
+                    </div>
+                    <div class="purchase-match">
+                        <div class="purchase-teams">
+                            <div class="purchase-team">
+                                <span class="purchase-team-flag">${homeFlag}</span>
+                                <span class="purchase-team-name">${homeTeam}</span>
+                            </div>
+                            <span class="purchase-vs">VS</span>
+                            <div class="purchase-team">
+                                <span class="purchase-team-flag">${awayFlag}</span>
+                                <span class="purchase-team-name">${awayTeam}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="purchase-details">
+                        <div class="purchase-detail">
+                            <div class="purchase-detail-label">Match Date</div>
+                            <div class="purchase-detail-value">${matchDate}</div>
+                        </div>
+                        <div class="purchase-detail">
+                            <div class="purchase-detail-label">Stadium</div>
+                            <div class="purchase-detail-value">${stadium}</div>
+                        </div>
+                        <div class="purchase-detail">
+                            <div class="purchase-detail-label">Category</div>
+                            <div class="purchase-detail-value category">${category}</div>
+                        </div>
+                        <div class="purchase-detail">
+                            <div class="purchase-detail-label">Quantity</div>
+                            <div class="purchase-detail-value">${quantity} ticket${quantity > 1 ? 's' : ''}</div>
+                        </div>
+                        <div class="purchase-detail">
+                            <div class="purchase-detail-label">Total Paid</div>
+                            <div class="purchase-detail-value price">€${totalPrice}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+
+</html>

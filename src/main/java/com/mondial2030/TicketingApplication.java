@@ -1,11 +1,27 @@
 package com.mondial2030;
 
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+import com.mondial2030.service.AuthService;
+import com.mondial2030.service.TicketService;
 
-@SpringBootApplication
+/**
+ * Mondial 2030 Ticketing Application Logic
+ */
 public class TicketingApplication {
-    public static void main(String[] args) {
-        SpringApplication.run(TicketingApplication.class, args);
+
+    private static AuthService authService;
+    private static TicketService ticketService;
+
+    public static void init() {
+        // Initialize services
+        authService = new AuthService();
+        ticketService = new TicketService();
+    }
+
+    public static AuthService getAuthService() {
+        return authService;
+    }
+
+    public static TicketService getTicketService() {
+        return ticketService;
     }
 }
